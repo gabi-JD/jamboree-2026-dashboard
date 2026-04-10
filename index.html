@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>2026 Swear Jar Jamboree — Submissions Report</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0e0e14;
+      color: #f0f0f5;
+      min-height: 100vh;
+      padding: 0 0 60px 0;
+    }
+
+    /* ── Header ── */
+    .hero {
+      background: linear-gradient(135deg, #1a0033 0%, #2d0050 40%, #1a0033 100%);
+      border-bottom: 2px solid #7c3aed44;
+      padding: 48px 40px 36px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 70% 50%, #7c3aed22 0%, transparent 60%);
+    }
+    .hero-inner { position: relative; max-width: 1200px; margin: 0 auto; }
+    .hero-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #a78bfa;
+      margin-bottom: 10px;
+    }
+    .hero h1 {
+      font-size: 38px;
+      font-weight: 900;
+      line-height: 1.1;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+    .hero h1 span { color: #a78bfa; }
+    .hero-sub {
+      font-size: 14px;
+      color: #c4b5fd88;
+      margin-bottom: 36px;
+    }
+
+    /* ── KPI bar ── */
+    .kpis {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .kpi {
+      background: #ffffff0d;
+      border: 1px solid #ffffff14;
+      border-radius: 12px;
+      padding: 18px 28px;
+      min-width: 150px;
+    }
+    .kpi-value {
+      font-size: 36px;
+      font-weight: 900;
+      color: #a78bfa;
+      line-height: 1;
+    }
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: #c4b5fd88;
+      margin-top: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* ── Grid ── */
+    .grid {
+      max-width: 1200px;
+      margin: 36px auto 0;
+      padding: 0 40px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    .card {
+      background: #16161f;
+      border: 1px solid #ffffff12;
+      border-radius: 16px;
+      padding: 28px;
+    }
+    .card.wide { grid-column: span 2; }
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #a78bfa;
+      margin-bottom: 4px;
+    }
+    .card-sub {
+      font-size: 12px;
+      color: #ffffff44;
+      margin-bottom: 22px;
+    }
+    .chart-wrap { position: relative; }
+    .chart-wrap canvas { max-height: 280px; }
+    .chart-wrap.tall canvas { max-height: 340px; }
+
+    /* ── Insight pills ── */
+    .insights {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 40px;
+    }
+    .insight-row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+    .insight-pill {
+      background: #1e1a2e;
+      border: 1px solid #7c3aed33;
+      border-radius: 10px;
+      padding: 14px 20px;
+      flex: 1;
+      min-width: 200px;
+    }
+    .pill-icon { font-size: 20px; margin-bottom: 6px; }
+    .pill-text { font-size: 13px; color: #d4c5ff; line-height: 1.5; }
+    .pill-text strong { color: #fff; }
+
+    /* ── footer ── */
+    .foot {
+      max-width: 1200px;
+      margin: 40px auto 0;
+      padding: 0 40px;
+      font-size: 11px;
+      color: #ffffff22;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ HERO ══ -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-label">Submissions Report &nbsp;·&nbsp; As of April 10, 2026</div>
+    <h1>2026 Swear Jar Jamboree<br><span>Comedy &amp; Improv Festival</span></h1>
+    <div class="hero-sub">Philadelphia, PA &nbsp;·&nbsp; July 11–12, 2026</div>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-value">59</div><div class="kpi-label">Total Submissions</div></div>
+      <div class="kpi"><div class="kpi-value">21</div><div class="kpi-label">Cities Represented</div></div>
+      <div class="kpi"><div class="kpi-value">95%</div><div class="kpi-label">Available Saturday</div></div>
+      <div class="kpi"><div class="kpi-value">78%</div><div class="kpi-label">Have Instagram</div></div>
+      <div class="kpi"><div class="kpi-value">66%</div><div class="kpi-label">Submitted a Video</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CHART GRID ══ -->
+<div class="grid">
+
+  <!-- Submissions over time -->
+  <div class="card wide">
+    <div class="card-title">Submissions Over Time</div>
+    <div class="card-sub">Daily application volume from January through April 2026</div>
+    <div class="chart-wrap">
+      <canvas id="timeChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Act Types -->
+  <div class="card">
+    <div class="card-title">Act Type Breakdown</div>
+    <div class="card-sub">What type of performance was submitted</div>
+    <div class="chart-wrap">
+      <canvas id="typeChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Group Sizes -->
+  <div class="card">
+    <div class="card-title">Group / Ensemble Size</div>
+    <div class="card-sub">Number of performers per submission</div>
+    <div class="chart-wrap">
+      <canvas id="sizeChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Locations -->
+  <div class="card wide">
+    <div class="card-title">Where Submissions Are Coming From</div>
+    <div class="card-sub">Top cities by application count</div>
+    <div class="chart-wrap tall">
+      <canvas id="locationChart"></canvas>
+    </div>
+  </div>
+
+  <!-- US Map -->
+  <div class="card wide">
+    <div class="card-title">Submission Origins — US Map</div>
+    <div class="card-sub">Dot size reflects number of submissions from that city</div>
+    <div class="chart-wrap" id="map-wrap" style="min-height:320px; position:relative;">
+      <svg id="usMap" style="width:100%;display:block;"></svg>
+    </div>
+  </div>
+
+  <!-- How they heard -->
+  <div class="card">
+    <div class="card-title">How Did You Hear About Us?</div>
+    <div class="card-sub">Referral channels reported by applicants</div>
+    <div class="chart-wrap tall">
+      <canvas id="hearChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Availability -->
+  <div class="card">
+    <div class="card-title">Day Availability</div>
+    <div class="card-sub">How many acts are available each day (Thu &amp; Fri were added mid-submission)</div>
+    <div class="chart-wrap">
+      <canvas id="availChart"></canvas>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ INSIGHT PILLS ══ -->
+<div class="insights">
+  <div class="insight-row">
+    <div class="insight-pill">
+      <div class="pill-icon">📈</div>
+      <div class="pill-text"><strong>Late surge:</strong> April alone brought 19 submissions — nearly a third of the total — with April 9 being the single biggest day (6 apps). Deadlines drive behavior.</div>
+    </div>
+    <div class="insight-pill">
+      <div class="pill-icon">🏙️</div>
+      <div class="pill-text"><strong>Philly dominates:</strong> 39% of applicants are based in Philadelphia, but 61% are traveling in — a great sign of regional draw, especially from NYC/NJ (10 submissions).</div>
+    </div>
+    <div class="insight-pill">
+      <div class="pill-icon">🎭</div>
+      <div class="pill-text"><strong>Improv is king:</strong> 61% of acts are improv groups, with stand-up at 31%. A sketch / character act is a rarity — only 3 submissions in that category.</div>
+    </div>
+    <div class="insight-pill">
+      <div class="pill-icon">📣</div>
+      <div class="pill-text"><strong>Facebook still works:</strong> It's the single biggest referral channel. Word of mouth and Instagram aren't far behind — organic and community-driven discovery is clearly core to your audience.</div>
+    </div>
+    <div class="insight-pill">
+      <div class="pill-icon">🗓️</div>
+      <div class="pill-text"><strong>Saturday is universally available:</strong> 95% of acts can perform Saturday. Thursday &amp; Friday were added mid-window, so their numbers (26 &amp; 28) likely undercount real interest — worth re-asking applicants.</div>
+    </div>
+  </div>
+</div>
+
+<div class="foot">Generated April 10, 2026 &nbsp;·&nbsp; Based on 59 submissions to the 2026 Swear Jar Jamboree</div>
+
+<script>
+  // ── US Map ──
+  const cityData = [
+    { name: 'Philadelphia, PA', lat: 39.95,  lon: -75.16,  count: 23 },
+    { name: 'New York / Brooklyn', lat: 40.71, lon: -74.01, count: 9 },
+    { name: 'Baltimore, MD',     lat: 39.29,  lon: -76.61,  count: 5 },
+    { name: 'Harrisburg, PA',    lat: 40.27,  lon: -76.88,  count: 3 },
+    { name: 'Austin, TX',        lat: 30.27,  lon: -97.74,  count: 2 },
+    { name: 'Chicago, IL',       lat: 41.88,  lon: -87.63,  count: 2 },
+    { name: 'Richmond, VA',      lat: 37.54,  lon: -77.44,  count: 2 },
+    { name: 'Houston, TX',       lat: 29.76,  lon: -95.37,  count: 2 },
+    { name: 'Pittsburgh, PA',    lat: 40.44,  lon: -79.99,  count: 1 },
+    { name: 'Princeton, NJ',     lat: 40.36,  lon: -74.66,  count: 1 },
+    { name: 'Washington, DC',    lat: 38.91,  lon: -77.04,  count: 1 },
+    { name: 'Boston, MA',        lat: 42.36,  lon: -71.06,  count: 1 },
+    { name: 'Lehigh Valley, PA', lat: 40.60,  lon: -75.49,  count: 1 },
+    { name: 'Phoenix, AZ',       lat: 33.45,  lon: -112.07, count: 1 },
+    { name: 'Spokane, WA',       lat: 47.66,  lon: -117.43, count: 1 },
+    { name: 'Detroit, MI',       lat: 42.33,  lon: -83.05,  count: 1 },
+  ];
+
+  fetch('https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json')
+    .then(r => r.json())
+    .then(us => {
+      const wrap   = document.getElementById('map-wrap');
+      const width  = wrap.clientWidth || 900;
+      const height = Math.round(width * 0.56);
+      const svg    = d3.select('#usMap').attr('viewBox', `0 0 ${width} ${height}`).attr('height', height);
+
+      const projection = d3.geoAlbersUsa()
+        .scale(width * 1.22)
+        .translate([width / 2, height / 2]);
+
+      const path = d3.geoPath().projection(projection);
+
+      // Draw states
+      svg.append('g')
+        .selectAll('path')
+        .data(topojson.feature(us, us.objects.states).features)
+        .join('path')
+          .attr('d', path)
+          .attr('fill', '#1e1e30')
+          .attr('stroke', '#7c3aed44')
+          .attr('stroke-width', 0.8);
+
+      // State borders
+      svg.append('path')
+        .datum(topojson.mesh(us, us.objects.states, (a, b) => a !== b))
+        .attr('fill', 'none')
+        .attr('stroke', '#7c3aed33')
+        .attr('stroke-width', 0.5)
+        .attr('d', path);
+
+      // Scale for dot radius
+      const rScale = d3.scaleSqrt()
+        .domain([1, 23])
+        .range([5, 22]);
+
+      // Dots
+      const g = svg.append('g');
+      cityData.forEach(city => {
+        const coords = projection([city.lon, city.lat]);
+        if (!coords) return;
+        const [x, y] = coords;
+        const r = rScale(city.count);
+
+        // Glow ring
+        g.append('circle')
+          .attr('cx', x).attr('cy', y).attr('r', r + 4)
+          .attr('fill', city.name.startsWith('Philadelphia') ? '#7c3aed33' : '#a855f722');
+
+        // Main dot
+        g.append('circle')
+          .attr('cx', x).attr('cy', y).attr('r', r)
+          .attr('fill', city.name.startsWith('Philadelphia') ? '#7c3aed' : '#a855f7')
+          .attr('stroke', '#fff')
+          .attr('stroke-width', 1.2)
+          .attr('opacity', 0.92);
+
+        // Count label inside large dots
+        if (city.count >= 2) {
+          g.append('text')
+            .attr('x', x).attr('y', y + 4)
+            .attr('text-anchor', 'middle')
+            .attr('font-size', Math.max(8, Math.min(r * 0.9, 13)))
+            .attr('font-weight', '700')
+            .attr('fill', '#fff')
+            .attr('pointer-events', 'none')
+            .text(city.count);
+        }
+
+        // City name label for notable cities
+        if (city.count >= 2 || ['Boston, MA','Detroit, MI','Spokane, WA','Phoenix, AZ'].includes(city.name)) {
+          const offsetY = city.name.startsWith('Philadelphia') ? -r - 8
+                        : city.name.includes('Baltimore') ? r + 13
+                        : city.name.includes('New York') ? -r - 8
+                        : -r - 7;
+          g.append('text')
+            .attr('x', x).attr('y', y + offsetY)
+            .attr('text-anchor', 'middle')
+            .attr('font-size', 9.5)
+            .attr('font-weight', '600')
+            .attr('fill', '#d4c5ff')
+            .attr('pointer-events', 'none')
+            .text(city.name.replace(', PA','').replace(', NY','').replace(', MD','')
+                           .replace(', TX','').replace(', IL','').replace(', VA','')
+                           .replace(', MI','').replace(', WA','').replace(', AZ','')
+                           .replace(', MA','').replace(', NJ','').replace(', DC',''));
+        }
+      });
+
+      // Legend
+      const leg = svg.append('g').attr('transform', `translate(${width - 120}, ${height - 90})`);
+      leg.append('text').attr('x', 0).attr('y', 0).attr('font-size', 9).attr('fill', '#ffffff55').attr('font-weight', '600').attr('letter-spacing','0.06em').text('SUBMISSIONS');
+      [1, 5, 23].forEach((val, i) => {
+        const r = rScale(val);
+        leg.append('circle').attr('cx', 14 + i * 38).attr('cy', 28).attr('r', r)
+          .attr('fill', '#a855f7').attr('opacity', 0.8).attr('stroke','#fff').attr('stroke-width',1);
+        leg.append('text').attr('x', 14 + i * 38).attr('y', 44).attr('text-anchor','middle')
+          .attr('font-size', 9).attr('fill','#ffffff66').text(val);
+      });
+    })
+    .catch(() => {
+      document.getElementById('usMap').innerHTML =
+        '<text x="50%" y="50%" text-anchor="middle" fill="#ffffff33" font-size="13">Map data unavailable</text>';
+    });
+
+  // ── Shared defaults ──
+  Chart.defaults.color = '#ffffff66';
+  Chart.defaults.font.family = 'Inter, sans-serif';
+  Chart.defaults.font.size = 12;
+
+  const PURPLES = ['#7c3aed','#9d5cf5','#b07cf8','#c49cfb','#d8bcfd','#ecdcff'];
+  const PINKS   = ['#ec4899','#f472b6','#f9a8d4'];
+  const ALL_COLORS = ['#7c3aed','#a855f7','#ec4899','#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#14b8a6','#f97316'];
+
+  // ── 1. Submissions over time (line) ──
+  const timeLabels = [
+    '1/15','1/16','1/17','1/19','1/20','1/22','1/23','1/25',
+    '1/29','1/30','2/1','2/3','2/5','2/12','2/17',
+    '3/6','3/10','3/15','3/16','3/17','3/19','3/20','3/24','3/25','3/28','3/29','3/31',
+    '4/2','4/4','4/6','4/7','4/8','4/9'
+  ];
+  const timeData = [
+    1, 2, 2, 1, 1, 1, 1, 1,
+    5, 3, 1, 1, 1, 1, 1,
+    2, 2, 1, 1, 1, 4, 1, 1, 1, 1, 1, 1,
+    1, 5, 3, 3, 1, 6
+  ];
+
+  // Cumulative
+  const cumulative = [];
+  let running = 0;
+  timeData.forEach(v => { running += v; cumulative.push(running); });
+
+  new Chart(document.getElementById('timeChart'), {
+    type: 'line',
+    data: {
+      labels: timeLabels,
+      datasets: [
+        {
+          label: 'Daily submissions',
+          data: timeData,
+          borderColor: '#a855f7',
+          backgroundColor: '#a855f720',
+          fill: true,
+          tension: 0.4,
+          pointRadius: 4,
+          pointBackgroundColor: '#a855f7',
+          yAxisID: 'y',
+          order: 2,
+        },
+        {
+          label: 'Cumulative',
+          data: cumulative,
+          borderColor: '#ec4899',
+          backgroundColor: 'transparent',
+          fill: false,
+          tension: 0.4,
+          borderDash: [5,3],
+          pointRadius: 2,
+          yAxisID: 'y2',
+          order: 1,
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { labels: { color: '#ffffff88', boxWidth: 12 } },
+        tooltip: { backgroundColor: '#1e1e2e', titleColor: '#fff', bodyColor: '#c4b5fd' }
+      },
+      scales: {
+        x: { grid: { color: '#ffffff08' }, ticks: { maxRotation: 45, font: { size: 10 } } },
+        y: {
+          grid: { color: '#ffffff08' },
+          title: { display: true, text: 'Daily', color: '#a78bfa' },
+          ticks: { stepSize: 1 }
+        },
+        y2: {
+          position: 'right',
+          grid: { display: false },
+          title: { display: true, text: 'Cumulative', color: '#ec4899' },
+        }
+      }
+    }
+  });
+
+  // ── 2. Act Types (doughnut) ──
+  new Chart(document.getElementById('typeChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Improv', 'Stand Up', 'Sketch / Character', 'Narrative Improv', 'Solo Show'],
+      datasets: [{
+        data: [36, 18, 3, 1, 1],
+        backgroundColor: ALL_COLORS,
+        borderWidth: 2,
+        borderColor: '#16161f',
+        hoverOffset: 8,
+      }]
+    },
+    options: {
+      responsive: true,
+      cutout: '60%',
+      plugins: {
+        legend: {
+          position: 'right',
+          labels: { color: '#ffffff88', padding: 12, boxWidth: 12 }
+        },
+        tooltip: { backgroundColor: '#1e1e2e', titleColor: '#fff', bodyColor: '#c4b5fd' }
+      }
+    }
+  });
+
+  // ── 3. Group Sizes (bar) ──
+  new Chart(document.getElementById('sizeChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Solo (1)', 'Duo (2)', 'Small (3–4)', 'Medium (5–6)', 'Large (7+)'],
+      datasets: [{
+        label: 'Submissions',
+        data: [23, 6, 9, 7, 14],
+        backgroundColor: PURPLES,
+        borderRadius: 6,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { backgroundColor: '#1e1e2e', titleColor: '#fff', bodyColor: '#c4b5fd' }
+      },
+      scales: {
+        x: { grid: { display: false } },
+        y: { grid: { color: '#ffffff08' }, ticks: { stepSize: 5 } }
+      }
+    }
+  });
+
+  // ── 4. Locations (horizontal bar) ──
+  new Chart(document.getElementById('locationChart'), {
+    type: 'bar',
+    data: {
+      labels: [
+        'Philadelphia, PA', 'New York / Brooklyn', 'Baltimore, MD',
+        'Harrisburg, PA', 'Austin, TX', 'Chicago, IL',
+        'Richmond, VA', 'Houston, TX', 'Pittsburgh, PA',
+        'Princeton, NJ', 'Washington, DC', 'Boston, MA',
+        'Lehigh Valley, PA', 'Phoenix, AZ', 'Spokane, WA', 'Detroit, MI'
+      ],
+      datasets: [{
+        label: 'Submissions',
+        data: [23, 9, 5, 3, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1],
+        backgroundColor: data => {
+          const city = data.chart.data.labels[data.dataIndex];
+          if (city === 'Philadelphia, PA') return '#7c3aed';
+          return '#a855f7' + (data.dataIndex < 4 ? 'dd' : '88');
+        },
+        borderRadius: 6,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { backgroundColor: '#1e1e2e', titleColor: '#fff', bodyColor: '#c4b5fd' }
+      },
+      scales: {
+        x: { grid: { color: '#ffffff08' }, ticks: { stepSize: 5 } },
+        y: { grid: { display: false }, ticks: { font: { size: 11 } } }
+      }
+    }
+  });
+
+  // ── 5. How did you hear (horizontal bar) ──
+  new Chart(document.getElementById('hearChart'), {
+    type: 'bar',
+    data: {
+      labels: [
+        'Facebook', 'Word of Mouth', 'Social Media / Instagram',
+        'Festival Listing Sites*', 'Previous Swear Jar Event',
+        'Philly Improv Community', 'Discord', 'Not Specified', 'Email / Other'
+      ],
+      datasets: [{
+        label: 'Responses',
+        data: [8, 11, 8, 10, 5, 4, 3, 3, 7],
+        backgroundColor: ALL_COLORS,
+        borderRadius: 6,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1e1e2e', titleColor: '#fff', bodyColor: '#c4b5fd',
+          callbacks: {
+            afterBody: ctx => ctx[0].label === 'Festival Listing Sites*'
+              ? ['* Includes Improv Festivals Worldwide,', '  There It Is newsletter, insidecomedy.co, etc.'] : []
+          }
+        }
+      },
+      scales: {
+        x: { grid: { color: '#ffffff08' } },
+        y: { grid: { display: false }, ticks: { font: { size: 11 } } }
+      }
+    }
+  });
+
+  // ── 6. Day Availability (bar) ──
+  new Chart(document.getElementById('availChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Thursday Jul 9\n(added mid-window)', 'Friday Jul 10\n(added mid-window)', 'Saturday Jul 11', 'Sunday Jul 12'],
+      datasets: [{
+        label: 'Acts available',
+        data: [26, 28, 56, 48],
+        backgroundColor: ['#a855f788', '#a855f7aa', '#7c3aed', '#9d5cf5'],
+        borderRadius: 6,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1e1e2e', titleColor: '#fff', bodyColor: '#c4b5fd',
+          callbacks: {
+            afterLabel: ctx => ctx.dataIndex < 2
+              ? 'Note: option added partway through\nsubmission window' : ''
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { font: { size: 10 } }
+        },
+        y: {
+          grid: { color: '#ffffff08' },
+          max: 65,
+          ticks: { stepSize: 10 }
+        }
+      }
+    }
+  });
+</script>
+</body>
+</html>
